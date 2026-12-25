@@ -1,0 +1,8 @@
+{"workers": 2,
+ "e1_active_passive": {"seeds": 40, "budget": 300, "checkpoints": [20, 40, 80, 150, 300]},
+ "e2_strategies": {"seeds": 40, "budget": 300, "checkpoints": [20, 40, 80, 150, 300], "eco_budget": 200, "rule_seeds": 80, "rule_queries": 60, "causal_batches": 12, "causal_batch_size": 5, "causal_obs": 50},
+ "e3_causal": {"seeds": 60, "obs": 400, "do_per_arm": 40},
+ "e4_planning": {"seeds": 30, "tasks": 6, "steps": 80, "budgets": [50, 150, 300], "eco_budgets": [50, 100, 200], "eco_steps": 100},
+ "e5_shift": {"seeds": 30, "before": 250, "after": 200, "window": 25},
+ "e6_generalization": {"seeds": 30, "sources": 12, "budgets": [10, 20, 40, 80]},
+ "e7_adversarial": {"seeds": 30}}
