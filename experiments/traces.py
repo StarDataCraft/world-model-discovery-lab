@@ -67,6 +67,11 @@ def causal_trace(seed, obs=50, batches=12, m=5, **kw):
     tr = ev.truth(); C = np.corrcoef(g.X[:obs].T); ev.close(); return dict(edges=np.array(E), acts=act, W=np.array(tr["W"]), corr=C, X=g.X)
 
 
+def demo(seed, start, action, n):
+    """What a person would see with the remote in hand: one held button, no noise."""
+    port, ev = open_world("physics", seed, proc_noise=0.0, episode=10 ** 9); o = [ev.reset([*start, 0, 0])[:2]] + [port.step(action)[0][:2] for _ in range(n)]; ev.close(); return np.array(o)
+
+
 if __name__ == "__main__":
     import pickle, json
     raw = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "raw"); r1 = json.load(open(raw + "/e1_active_passive.json"))["rows"]; f = {r["seed"]: r["one"] for r in r1 if r["cond"] == "design own experiments" and r["n"] == 300}; med = sorted(f, key=f.get)[len(f) // 2 - 1 + 0]
@@ -75,6 +80,6 @@ if __name__ == "__main__":
     def cautious(t, z): st["p"] = .8 * st["p"] + .15 * r.normal(size=2); return np.clip(st["p"] - .4 * z[:2] - .2 * z[2:4], -1, 1)
     P, pb = physics_trace(seed, explorer=Replay(cautious)); tasks = make_tasks(seed, 6); _, b20 = physics_trace(seed, budget=20)
     plans = [dict(task=t, before=plan_trace(seed, BayesBank(0), t), early=plan_trace(seed, b20, t), after=plan_trace(seed, b, t), watcher=plan_trace(seed, pb, t)) for t in tasks]; S = shift_trace(seed); C = causal_trace(cs)
-    pickle.dump(dict(seed=seed, cseed=cs, active=T, passive=P, plans=plans, shift=S, causal=C), open(os.path.join(raw, "..", "traces.pkl"), "wb"))
+    pickle.dump(dict(seed=seed, cseed=cs, demo=dict(right=demo(seed, (-.1, -.3), (1, 0), 14), still=demo(seed, (-.05, .45), (0, 0), 18)), active=T, passive=P, plans=plans, shift=S, causal=C), open(os.path.join(raw, "..", "traces.pkl"), "wb"))
     for p in plans: print({k: (p[k]["success"], p[k]["hazard"], p[k]["steps"]) for k in ("before", "early", "after", "watcher")})
     print([(i - S["pre"], e) for i, e in enumerate(S["event"]) if e], np.round(np.array(S["err"])[[59, 60, 90, 120, 200, 259]], 4)); print("err", np.round(T["err"][[0, 4, 8, 16, 30, -1]], 4).tolist(), "passive", P["err"][-1]); print("truth", T["truth"]); print(np.round(C["edges"][[0, 2, 5, 12]], 2)); print((C["W"] != 0).astype(int), C["acts"]); print("prob", [T["hyps"][i] for i in T["prob"].argmax(1)[[5, 10, 20, 40, 80, 299]]])

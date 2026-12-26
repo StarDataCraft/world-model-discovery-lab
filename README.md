@@ -1,15 +1,37 @@
 # World Model Discovery Lab
 
-An agent is dropped into a world whose rules it cannot see. It experiments, builds a model, uses the model to act, and notices when the model stops being true.
+**[中文说明](README.zh.md)** · [Film, 2.5 min](film/learning-an-unknown-world.mp4) · [Paper, 5 pages](paper/paper.pdf)
 
-![An agent's map of hidden forces filling in as it experiments](docs/learning.gif)
+**A program is handed a remote control with no manual, and has to work out for itself how the world behaves.**
 
-*Left: the true forces, hidden from the agent. Right: what it believes; white means it says it does not know. World 14, the median performer of 40.*
+![Four steps: a strange remote, a wrong first guess, a map of the hidden wind, reaching a goal](docs/explainer.en.png)
 
-- **[Watch the film](film/learning-an-unknown-world.mp4)** (2 min, Chinese captions with English)
-- **[Read the paper](paper/paper.pdf)** (5 pages, with limitations)
-- **[中文摘要](docs/EXECUTIVE_SUMMARY.zh.md)**
-- **[All result tables](results/tables.md)**
+*A real recorded run, in the world that gave the median result out of 40. The remote is simplified: the program actually chooses a push of any strength in any direction.*
+
+## What is going on here
+
+1. **There is a small simulated world.** A red dot moves in a box. Its controls are twisted, they act late, and an invisible wind blows in some places. Every world is different.
+2. **The program is told none of this.** It can only push, watch what happens, and guess again. The world runs in a separate process, so the program cannot peek at the rules.
+3. **It chooses pushes that will teach it the most,** and keeps several rival explanations alive until the evidence separates them.
+4. **Then it is tested.** Can it predict what happens next? Can it reach a goal without touching a no-go zone? Does it notice when we secretly change the rules?
+
+Here is its map of the wind filling in. Left: the real wind. Right: what it imagines. White means it knows that it does not know.
+
+![The imagined wind map filling in over 300 pushes](docs/learning.gif)
+
+## What we found
+
+| Question | Answer |
+|---|---|
+| Is it better to act than to watch? | Yes. After the same 300 steps, its predictions are off by about 1/7 as much as when it only watches a cautious operator. |
+| Is what it learned useful? | Yes. It reaches the goal safely 99% of the time. Knowing every rule gives 100%; a tuned reflex that learns nothing gives 71%. |
+| Does predicting well mean understanding causes? | No. In a second kind of world, five linked numbers, watching alone cannot tell what drives what. Changing one number and seeing what follows can. |
+| Does it notice when the rules change? | Yes, typically within 2 to 4 steps, and it can tell a changed rule from mere noise. |
+| Where does it fail? | Outside the area it explored, its errors are about 8 times larger. Experience from the wrong kind of world slows it down. |
+
+There are four kinds of world in all: the moving dot, linked numbers (cause and effect), harvested resources, and a machine with a hidden logical rule. All are small and artificial, so these results do not say how the method would do in the real world. The program also knows in advance which *kinds* of law are possible, just not which apply. The paper gives the statistics and limitations; [all result tables are here](results/tables.md).
+
+**Why it matters.** Robots, scientific instruments and software agents all meet situations nobody described to them. This project measures, in a setting where the right answer is known, what it takes to get from watching a world to acting well in it.
 
 ## Run it
 
@@ -24,7 +46,7 @@ python experiments/run_all.py         # full study, about 25 minutes on 2 cores
 python experiments/summarize.py       # statistics (needs results/traces.pkl, see below)
 ```
 
-To rebuild the film and paper: `python experiments/traces.py`, `python experiments/summarize.py`, `python film/film.py render`, `python film/film.py join`, `python paper/build.py`. These also need `cairocffi`, `opencv-python`, `matplotlib`, `ffmpeg`, XeLaTeX and the Noto CJK fonts.
+To rebuild the film and paper: `python experiments/traces.py`, `python experiments/summarize.py`, `python film/film.py render`, `python film/film.py join`, `python film/explain.py`, `python paper/build.py`. These also need `cairocffi`, `opencv-python`, `matplotlib`, `ffmpeg`, XeLaTeX and the Noto CJK fonts.
 
 ## Layout
 
